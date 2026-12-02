@@ -1,0 +1,11 @@
+# Export output (large NDJSON files)
+output/*.ndjson
+output/manifest.json
+
+# Environment
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/

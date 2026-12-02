@@ -1,0 +1,10 @@
+# Sidekiq-cron schedule entry for scheduled rules.
+# Append to config/schedule.yml in the Chatwoot fork.
+#
+# === COMMUNITY OVERLAY: Scheduled Rules (start) ===
+overlay_scheduled_rules_evaluate:
+  cron: "*/5 * * * *"
+  class: "Overlay::ScheduledRules::EvaluateJob"
+  queue: low
+  description: "Evaluate scheduled automation rules"
+# === COMMUNITY OVERLAY: Scheduled Rules (end) ===
