@@ -1,5 +1,7 @@
 # Chatwoot Public — Clean-Room MIT Helpdesk + Enterprise Overlay + AI Bot + Migration Suite
 
+[![Start](https://github.com/mohan-n-swamy/chatwoot-public/actions/workflows/start.yml/badge.svg)](https://github.com/mohan-n-swamy/chatwoot-public/actions/workflows/start.yml)
+
 A unified, 100% MIT-licensed self-hosted Chatwoot Community Edition platform combining: (1) Chatwoot CE with the 6-track clean-room `Overlay::` governance pack (Audit Logs, 31-Permission Custom RBAC, Business-Hours SLA Engine, Hardened SAML 2.0 SSO, Agent Capacity Routing, Scheduled Rules), (2) a native FastAPI `chatwoot-bot/` AI AgentBot, (3) a full Helpdesk Migration Toolkit (`freshworks-export` + `chatwoot-import`), and (4) a standalone `portable-overlay/` rebase kit and self-host Nginx/Docker stack.
 
 ![Chatwoot Public — Clean-Room MIT Helpdesk + Enterprise Overlay + AI Bot + Migration Suite Overview](docs/screens/overview.png)
@@ -20,18 +22,19 @@ Organizations outgrowing per-seat SaaS helpdesks (Freshchat, Freshdesk, Zendesk,
 - **Bundled Native Chatwoot AI Bot (`chatwoot-bot/`):** Production FastAPI AgentBot with HMAC verification, Redis `SETNX` locks, PII `AUTH_GATE`, and 161 unit/integration tests.
 - **Complete Migration Ops & Portable Rebase Kit (`migration-toolkit/`, `portable-overlay/`, `infra/self-host/`, `tools/ci/`):** Legacy ticket/config exporters, idempotent importer, standalone overlay patch tree, and 10 track specs.
 
-## Quickstart (Under 5 Minutes)
+## Quickstart
 
 ```bash
-git clone https://github.com/mohan-n-swamy/chatwoot-public.git
-cd chatwoot-public
-cp .env.example .env
-docker compose -f docker-compose.production.yaml build   # builds locally from clean-room MIT tree (zero enterprise/)
-docker compose -f docker-compose.production.yaml up -d
-docker compose -f docker-compose.production.yaml exec rails bundle exec rails db:chatwoot_prepare
-docker compose -f docker-compose.production.yaml exec rails bundle exec rake overlay:seed_roles
-pytest -q tests_overlay/ migration-toolkit/freshworks-export/tests/ && PYTHONPATH=chatwoot-bot pytest -q chatwoot-bot/tests/
+git clone https://github.com/mohan-n-swamy/chatwoot-public.git && cd chatwoot-public && make start
 ```
+
+When it works, you see the overlay clean-room and migration exporter tests pass (`45 passed`) followed by the `chatwoot-bot` unit suite passing (`159 passed`, `26 skipped`) without loading the root Rails `.env`.
+
+Prerequisites: Python 3.10+ (with `venv` and `pip`), `make`.
+
+Next:
+- Start PostgreSQL, Redis, Rails, and Sidekiq with the pinned container image (or build a local image first with `make docker`): `docker compose -f docker-compose.production.yaml up -d`
+- Prepare the database and seed the overlay RBAC roles: `docker compose -f docker-compose.production.yaml exec rails bundle exec rails db:chatwoot_prepare && docker compose -f docker-compose.production.yaml exec rails bundle exec rake overlay:seed_roles`
 
 ## Configure for Your Organization
 
