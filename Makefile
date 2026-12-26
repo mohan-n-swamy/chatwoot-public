@@ -1,8 +1,24 @@
 # Variables
 APP_NAME := chatwoot
 RAILS_ENV ?= development
+VENV := .venv
 
 # Targets
+.env:
+	cp .env.example .env
+
+$(VENV)/.deps: chatwoot-bot/requirements.txt chatwoot-bot/requirements-dev.txt migration-toolkit/freshworks-export/requirements.txt
+	[ -x $(VENV)/bin/python ] || python3 -m venv $(VENV)
+	PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 $(VENV)/bin/pip install --no-cache-dir -q \
+		-r chatwoot-bot/requirements.txt \
+		-r chatwoot-bot/requirements-dev.txt \
+		-r migration-toolkit/freshworks-export/requirements.txt
+	touch $@
+
+start: .env $(VENV)/.deps
+	$(VENV)/bin/pytest -q tests_overlay/ migration-toolkit/freshworks-export/tests/
+	cd chatwoot-bot && PYTHONPATH=. $(CURDIR)/$(VENV)/bin/pytest -q tests/
+
 setup:
 	gem install bundler
 	bundle install
@@ -63,4 +79,4 @@ debug_worker:
 docker: 
 	docker build -t $(APP_NAME) -f ./docker/Dockerfile .
 
-.PHONY: setup db_create db_migrate db_seed db_reset db console server burn docker run force_run force_run_tunnel debug debug_worker
+.PHONY: start setup db_create db_migrate db_seed db_reset db console server burn docker run force_run force_run_tunnel debug debug_worker

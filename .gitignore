@@ -104,3 +104,8 @@ CLAUDE.local.md
 .pnpm-store/*
 local/
 Procfile.worktree
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+
