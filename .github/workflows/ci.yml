@@ -88,12 +88,12 @@ jobs:
       - name: Install libvips
         run: apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libvips
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: ${{ env.RUBY_VERSION }}
-          bundler: ${{ env.BUNDLER_VERSION }}
-          bundler-cache: true # bundle install + cache gems keyed off Gemfile.lock
+      - name: Set up Ruby bundler (ruby:3.4.4-bookworm ships Ruby 3.4.4)
+        run: |
+          ruby -v
+          gem install bundler -v "$BUNDLER_VERSION" --no-document
+          bundle config set --local path vendor/bundle
+          bundle install --jobs 4 --retry 3
 
       - name: Set up Node + pnpm
         uses: pnpm/action-setup@v4
@@ -179,12 +179,12 @@ jobs:
       - name: Install libvips
         run: apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libvips
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: ${{ env.RUBY_VERSION }}
-          bundler: ${{ env.BUNDLER_VERSION }}
-          bundler-cache: true
+      - name: Set up Ruby bundler (ruby:3.4.4-bookworm ships Ruby 3.4.4)
+        run: |
+          ruby -v
+          gem install bundler -v "$BUNDLER_VERSION" --no-document
+          bundle config set --local path vendor/bundle
+          bundle install --jobs 4 --retry 3
 
       - name: Prepare test database (schema load)
         # fork-owned schema.rb; no db:migrate (see note in the rspec job)
